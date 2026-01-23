@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { jobsApi } from '../../api/jobsApi';
 import { adminApi } from '../../api/adminApi';
 import { formatDate } from '../../utils/formatters';
 import './Admin.css';
@@ -14,8 +15,8 @@ const ManageJobs = () => {
 
   const fetchJobs = async () => {
     try {
-      const { data } = await adminApi.getDashboardStats();
-      setJobs(data.jobs || []);
+      const { data } = await jobsApi.getAll();
+      setJobs(data || []);
     } catch (error) {
       console.error('Error fetching jobs:', error);
     } finally {
