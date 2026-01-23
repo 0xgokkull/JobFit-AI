@@ -30,7 +30,7 @@ const JobDetails = () => {
   const handleApply = async () => {
     setApplying(true);
     try {
-      await jobsApi.applyToJob(id, {});
+      await jobsApi.apply(id, null); // Resume ID would come from context/selection in a full implementation
       setApplied(true);
     } catch (error) {
       console.error('Apply error:', error);
