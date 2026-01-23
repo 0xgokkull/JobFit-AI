@@ -33,23 +33,33 @@ const UploadResume = () => {
     setCurrentStep(0);
 
     try {
+      // Step 1: Upload
       const formData = new FormData();
-      formData.append('resume', file);
+      formData.append('file', file); // Backend expects 'file'
+      const uploadRes = await resumeApi.upload(formData);
+      const resumeId = uploadRes.data.id;
+      setCurrentStep(1);
 
-      // Simulate step progression
-      for (let i = 0; i < steps.length; i++) {
-        setCurrentStep(i);
-        await new Promise(resolve => setTimeout(resolve, 1500));
-      }
+      // Step 2: Parse
+      await resumeApi.parse(resumeId);
+      setCurrentStep(2);
 
-      const { data } = await resumeApi.uploadResume(formData);
+      // Step 3: Analyze (AI)
+      // Note: In a real flow we might call this for steps 3, 4, 5 implicitly or explicitly
+      // For now, we call analyze once which does the heavy lifting
+      setCurrentStep(3); 
+      await resumeApi.analyze(resumeId);
+      setCurrentStep(4);
+
       setIsComplete(true);
 
       setTimeout(() => {
-        navigate(`/dashboard?resumeId=${data.resumeId}`);
-      }, 1500);
+        navigate(`/dashboard?resumeId=${resumeId}`);
+      }, 1000);
+
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to analyze resume');
+      console.error(err);
+      setError(err.response?.data?.detail || 'Failed to process resume');
       setCurrentStep(-1);
     } finally {
       setUploading(false);
