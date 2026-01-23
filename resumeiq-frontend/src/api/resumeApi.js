@@ -1,28 +1,29 @@
+```javascript
 import axiosClient from './axiosClient';
 
 export const resumeApi = {
-    uploadResume: (formData) =>
+    upload: (formData) =>
         axiosClient.post('/resume/upload', formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
         }),
 
-    getResumes: () => axiosClient.get('/resume'),
+    parse: (id) => axiosClient.post(`/ resume / ${ id }/parse`),
 
-    getResumeById: (id) => axiosClient.get(`/resume/${id}`),
+analyze: (id, jobDescription = null) =>
+    axiosClient.post(`/resume/${id}/analyze`, {
+        job_description: jobDescription,
+    }),
 
-    deleteResume: (id) => axiosClient.delete(`/resume/${id}`),
+    getAll: () => axiosClient.get('/resume'),
 
-    analyzeResume: (id) => axiosClient.post(`/resume/${id}/analyze`),
+        getById: (id) => axiosClient.get(`/resume/${id}`),
 
-    getResumeScore: (id) => axiosClient.get(`/resume/${id}/score`),
+            delete: (id) => axiosClient.delete(`/resume/${id}`),
 
-    getResumeMatches: (id) => axiosClient.get(`/resume/${id}/matches`),
+                getMatches: (id) => axiosClient.get(`/resume/${id}/matches`),
 
-    downloadReport: (id, format = 'pdf') =>
-        axiosClient.get(`/resume/${id}/report`, {
-            params: { format },
-            responseType: 'blob',
-        }),
+                    getReport: (id) => axiosClient.get(`/resume/${id}/report`),
 };
 
 export default resumeApi;
+```
