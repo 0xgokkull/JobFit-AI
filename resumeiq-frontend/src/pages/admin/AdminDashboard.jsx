@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { adminApi } from '../../api/adminApi';
+import { jobsApi } from '../../api/jobsApi';
+import { resumeApi } from '../../api/resumeApi';
 import './Admin.css';
 
 const AdminDashboard = () => {
@@ -10,10 +12,24 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const { data } = await adminApi.getDashboardStats();
-        setStats(data);
+        // Parallel fetch for MVP stats
+        const [jobsRes, resumesRes] = await Promise.all([
+            jobsApi.getAll(),
+            resumeApi.getAll().catch(() => ({ data: [] })) // Handle failure gracefully
+        ]);
+
+        setStats({
+            totalJobs: jobsRes.data?.length || 0,
+            totalUsers: 0, // Placeholder
+            totalApplications: 0, // Placeholder
+            totalResumes: resumesRes.data?.length || 0,
+            recentApplications: []
+        });
       } catch (error) {
         console.error('Error fetching stats:', error);
+        setStats({ 
+          totalJobs: 0, totalUsers: 0, totalApplications: 0, totalResumes: 0 
+        });
       } finally {
         setLoading(false);
       }
